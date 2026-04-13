@@ -1,0 +1,96 @@
+<style>
+#flowers {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.flower {
+  position: absolute;
+}
+</style>
+
+<div id="flowers"></div>
+
+<script>
+const container = document.getElementById("flowers");
+const flowers = [];
+
+const COLORS = ["#ff4d6d","#ff7aa2","#ffc1d3"];
+const MAX = 7;
+
+/* flower */
+function flowerSVG(color) {
+  return `
+  <svg viewBox="0 0 100 100">
+    <g fill="${color}">
+      <circle cx="50" cy="20" r="18"/>
+      <circle cx="80" cy="50" r="18"/>
+      <circle cx="50" cy="80" r="18"/>
+      <circle cx="20" cy="50" r="18"/>
+      <circle cx="50" cy="50" r="14" fill="#ffd166"/>
+    </g>
+  </svg>`;
+}
+
+/* spawn */
+function spawn() {
+  if (flowers.length >= MAX) return;
+
+  const el = document.createElement("div");
+  el.className = "flower";
+
+  const color = COLORS[Math.floor(Math.random()*COLORS.length)];
+  el.innerHTML = flowerSVG(color);
+
+  const size = 24 + Math.random()*18;
+
+  const obj = {
+    el,
+    x: Math.random() * window.innerWidth,
+    y: -50,
+    size: size,
+    velocity: 1.2 + Math.random()*0.6,//inital drop
+    gravity: 0.03 + Math.random()*0.02//accelaration speed 
+  };
+
+  el.style.width = size + "px";
+  el.style.height = size + "px";
+
+  container.appendChild(el);
+  flowers.push(obj);
+}
+
+/* loop */
+function loop() {
+
+  // spaced spawn (not constant)
+  if (Math.random() < 0.02) spawn();
+
+  for (let i = flowers.length - 1; i >= 0; i--) {
+    const f = flowers[i];
+
+    // gravity effect
+    f.velocity += f.gravity;
+    f.y += f.velocity;
+
+    // tiny randomness (not floaty)
+    f.x += (Math.random() - 0.5) * 0.3;
+
+    f.el.style.transform = `translate(${f.x}px, ${f.y}px)`;
+
+    if (f.y > window.innerHeight + 60) {
+      f.el.remove();
+      flowers.splice(i, 1);
+    }
+  }
+
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>

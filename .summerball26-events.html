@@ -1,0 +1,194 @@
+<!-- DEPENDENCIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+
+<!-- COMPONENT -->
+<div id="club-night-events">
+  <div id="event-list"></div>
+  <div id="no-events" style="display:none;">No Club Night events available.</div>
+</div>
+
+<!-- CLEAN CSS -->
+<style>
+#club-night-events {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* EVENT ROW */
+.eventBox {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 50px;
+}
+
+/* IMAGE */
+.imgCont {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.imgWidth {
+  width: 100%;
+  border-radius: 14px;
+  display: block;
+}
+
+/* DATE */
+.eventDate {
+  min-width: 60px;
+  text-align: center;
+}
+
+.date {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.month {
+  font-size: 0.9rem;
+  opacity: 0.5;
+}
+
+/* TEXT */
+.eventContent h6 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.eventContent p {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.65;
+}
+
+/* BUTTONS (modern) */
+.buttonCont {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.buttonCont a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.08);
+  color: white;
+
+  border: 1px solid rgba(255,255,255,0.15);
+
+  transition: all 0.2s ease;
+}
+
+.buttonCont a:hover {
+  background: #ff5a8a;
+  border-color: #ff5a8a;
+  color: white;
+}
+
+/* =========================
+MOBILE FIX (IMPORTANT)
+========================= */
+@media (max-width: 768px) {
+
+  .eventBox {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .imgCont {
+    width: 100%;
+  }
+
+  .eventDate {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .buttonCont {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .buttonCont a {
+    flex: 1;
+    text-align: center;
+  }
+}
+</style>
+
+<!-- SCRIPT -->
+<script>
+var siteId = '0EDRyGkI2vMw27Nh57gO3f';
+var apiUrl = 'https://pluto.sums.su/api';
+
+$(document).ready(function() {
+
+  var url = apiUrl + '/events?' + $.param({
+    perPage: 10,
+    sortBy: 'start_date',
+    futureOrOngoing: 1,
+    categoryId: 16
+  });
+
+  $.ajax({
+    url: url,
+    type: 'get',
+    beforeSend: function (xhr) {
+      xhr.setRequestHeader('X-Site-Id', siteId);
+    },
+    success: function (response) {
+
+      var $list = $('#event-list');
+      $list.empty();
+
+      if (!response.data || response.data.length === 0) {
+        $('#no-events').show();
+        return;
+      }
+
+      $(response.data).each(function(index, event) {
+
+        var eventDate = moment(event.start_date);
+
+        $list.append(
+          '<article class="eventBox">' +
+
+            '<div class="eventDate">' +
+              '<div class="date">' + eventDate.format('D') + '</div>' +
+              '<div class="month">' + eventDate.format('MMM') + '</div>' +
+            '</div>' +
+
+            '<div class="imgCont">' +
+              '<img class="imgWidth" src="' + (event.thumbnail_url || '') + '">' +
+            '</div>' +
+
+            '<div class="eventContent">' +
+              '<h6>' + event.title + '</h6>' +
+              '<p>' + (event.short_description || '') + '</p>' +
+            '</div>' +
+
+            '<div class="buttonCont">' +
+              '<a href="/whats-on/id/' + event.event_id + '-' + event.url_name + '">Info</a>' +
+              '<a href="' + (event.external_tickets.length > 0 
+                ? event.external_tickets 
+                : '/whats-on/id/' + event.event_id + '-' + event.url_name) + '">Tickets</a>' +
+            '</div>' +
+
+          '</article>'
+        );
+
+      });
+
+    }
+  });
+
+});
+</script>

@@ -1,0 +1,219 @@
+<!-- DEPENDENCIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+
+<!-- COMPONENT -->
+<div id="club-night-events">
+  <div id="event-list"></div>
+  <div id="no-events" style="display:none;">No Club Night events available.</div>
+</div>
+
+<!-- CLEAN CSS -->
+<style>
+#club-night-events {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* EVENT ROW */
+.eventBox {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 50px;
+
+  padding: 20px;
+  border-radius: 14px;
+
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+
+  transition: 0.25s ease;
+}
+
+.eventBox:hover {
+  background: rgba(255,255,255,0.05);
+  transform: translateY(-3px);
+}
+
+/* IMAGE */
+.imgCont {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.imgWidth {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+
+/* DATE */
+.eventDate {
+  min-width: 60px;
+  text-align: center;
+}
+
+.date {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #e9aa32; /* yellow */
+}
+
+.month {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.5);
+}
+
+/* TEXT */
+.eventContent h6 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.eventContent p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.7);
+}
+
+/* BUTTONS */
+.buttonCont {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+/* INFO BUTTON (secondary) */
+.buttonCont a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.08);
+  color: white;
+
+  border: 1px solid rgba(255,255,255,0.15);
+
+  transition: all 0.2s ease;
+}
+
+/* TICKETS BUTTON (primary) */
+.buttonCont a:last-child {
+  background: #258890; /* blue */
+  border-color: #258890;
+}
+
+/* HOVER STATES */
+.buttonCont a:hover {
+  background: #e9aa32;
+  border-color: #e9aa32;
+  color: #0d1d3b;
+}
+
+.buttonCont a:last-child:hover {
+  background: #5ebb49; /* green */
+  border-color: #5ebb49;
+  color: #0d1d3b;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+  .eventBox {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .imgCont {
+    width: 100%;
+  }
+
+  .eventDate {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .buttonCont {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .buttonCont a {
+    flex: 1;
+    text-align: center;
+  }
+}
+  
+</style>
+<!-- SCRIPT -->
+<script>
+var siteId = '0EDRyGkI2vMw27Nh57gO3f';
+var apiUrl = 'https://pluto.sums.su/api';
+
+$(document).ready(function() {
+
+  var url = apiUrl + '/events?' + $.param({
+    perPage: 10,
+    sortBy: 'start_date',
+    futureOrOngoing: 1,
+    categoryId: 16
+  });
+
+  $.ajax({
+    url: url,
+    type: 'get',
+    beforeSend: function (xhr) {
+      xhr.setRequestHeader('X-Site-Id', siteId);
+    },
+    success: function (response) {
+
+      var $list = $('#event-list');
+      $list.empty();
+
+      if (!response.data || response.data.length === 0) {
+        $('#no-events').show();
+        return;
+      }
+
+      $(response.data).each(function(index, event) {
+
+        var eventDate = moment(event.start_date);
+
+        $list.append(
+          '<article class="eventBox">' +
+
+            '<div class="eventDate">' +
+              '<div class="date">' + eventDate.format('D') + '</div>' +
+              '<div class="month">' + eventDate.format('MMM') + '</div>' +
+            '</div>' +
+
+            '<div class="imgCont">' +
+              '<img class="imgWidth" src="' + (event.thumbnail_url || '') + '">' +
+            '</div>' +
+
+            '<div class="eventContent">' +
+              '<h6>' + event.title + '</h6>' +
+              '<p>' + (event.short_description || '') + '</p>' +
+            '</div>' +
+
+            '<div class="buttonCont">' +
+            '<a href="' + (event.external_tickets.length > 0 
+                ? event.external_tickets 
+                : '/whats-on/id/' + event.event_id + '-' + event.url_name) + '">Get Tickets</a>' +
+            '</div>' +
+
+          '</article>'
+        );
+
+      });
+
+    }
+  });
+
+});
+</script>
